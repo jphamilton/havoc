@@ -22,4 +22,6 @@ interface Rect {
 interface Object2D extends Point {
     visible: boolean;
     world: Point;
+    radius?: number;
+    draw?(ctx: CanvasRenderingContext2D): void;
 }

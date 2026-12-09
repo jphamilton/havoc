@@ -1,4 +1,5 @@
-import { canvas2d, SCREEN_WIDTH, SCREEN_HEIGHT } from '../../2d';
+import { ctx2d, SCREEN_WIDTH, SCREEN_HEIGHT } from '../../2d';
+import { present } from '../../presenter';
 import { lerp, Bus, HavocScene, Text } from '@/utilities';
 import { Camera2D } from './camera2d';
 import { Asteroids } from './asteroids';
@@ -8,7 +9,7 @@ import { ShipBullet } from './shipbullet';
 import { HUD } from './hud';
 
 let scene: HavocScene;
-let camera: Camera2D;    
+let camera: Camera2D;
 let asteroids: Asteroids;
 let ship: Ship;
 let shipBullets: ShipBullet[] = [];
@@ -19,34 +20,27 @@ let width: number;
 let height: number;
 
 export class World implements UpdateRender, Rect {
-   
-    private time: number = 0;
 
     constructor() {
         width = SCREEN_WIDTH * 4;
         height = SCREEN_HEIGHT * 4;
 
         scene = new HavocScene();
-        
-        // create ship at the center of the world
-        ship = new Ship(scene, width / 2, height / 2, width, height);
 
-        // stars!
-        starField = new StarField(scene, width, height);
+        ship = new Ship(width / 2, height / 2, width, height);
 
-        // asteroids!
-        asteroids = new Asteroids(scene, width, height);
+        starField = new StarField(width, height);
 
-        // score
-        score = new Text(scene, '000000', 48);
+        asteroids = new Asteroids(width, height);
+
+        score = new Text('000000', 48);
         score.x = 80;
         score.y = 10;
 
-        // heads up display
-        hud = new HUD(scene.graphics, width, height);
+        hud = new HUD(ctx2d, width, height);
 
-        camera = new Camera2D(ship.world.x, ship.world.y, SCREEN_WIDTH, SCREEN_HEIGHT, width, height);    
-        
+        camera = new Camera2D(ship.world.x, ship.world.y, SCREEN_WIDTH, SCREEN_HEIGHT, width, height);
+
         Bus.subscribe(Bus.Messages.ShipBulletFired, this.onShipBulletFired);
         Bus.subscribe(Bus.Messages.ShipBulletExpired, this.onShipBulletExpired);
         Bus.subscribe(Bus.Messages.Resize, this.onResize);
@@ -54,17 +48,14 @@ export class World implements UpdateRender, Rect {
 
     private onShipBulletFired = (bullet: ShipBullet) => {
         shipBullets.push(bullet);
-        scene.addChild(bullet);
     };
 
     private onShipBulletExpired = (bullet: ShipBullet) => {
         shipBullets = shipBullets.filter(x => x !== bullet);
-        scene.removeChild(bullet);
-        bullet.destroy();
     };
 
-    private onResize = (width: number, height: number) => {
-        camera.resize(width, height);
+    private onResize = (_width: number, _height: number) => {
+        camera.resize(_width, _height);
         hud.resize();
     };
 
@@ -95,12 +86,10 @@ export class World implements UpdateRender, Rect {
     update(dt: number) {
         scene.update(dt);
 
-        // move objects and stuff around the world here
         ship.update(dt);
         shipBullets.forEach(bullet => bullet.update(dt));
         asteroids.update(dt);
 
-        // wrap ship if necessary
         if (ship.world.x > width) {
             ship.world.x -= width;
             camera.x -= width;
@@ -121,33 +110,24 @@ export class World implements UpdateRender, Rect {
             camera.y += height;
         }
 
-        
         const delta = camera.follow(ship.world.x, ship.world.y, lerp);
 
         starField.move(delta.x, delta.y);
     }
 
-    render(dt?: number) {
-        // this is just to draw HUD, must be a better way.
+    render(_dt?: number) {
         scene.clearBackground();
         hud.update();
         hud.track(ship, 0x00FFFF, .5);
-        
-        const all = [ship,...shipBullets, ...starField.all, ...asteroids.all];
-        
-        // hide all objects
-        all.forEach(obj => obj.visible = false);
 
-        // what can the camera see?
-        const visible: Object2D[] = camera.translateToScreen(all);
-        
-        // show visible objects
-        visible.forEach(obj => obj.visible = true);
+        const all = [ship, ...shipBullets, ...starField.all, ...asteroids.all];
+        const visible = camera.translateToScreen(all);
+
+        visible.forEach(obj => obj.draw?.(ctx2d));
 
         asteroids.all.forEach(a => hud.track(a, 0x00FFFF, .3));
+        score.draw(ctx2d);
 
-        canvas2d.render(scene);
+        present(false);
     }
-
-    
 }

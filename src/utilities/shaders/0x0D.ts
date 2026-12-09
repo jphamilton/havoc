@@ -1,44 +1,26 @@
 // based on https://github.com/Blokatt/0x0D
-// vertex is PixiJS v8's default filter vertex
 
 export const Shader = {
 
-    vertex: `
-        in vec2 aPosition;
-        out vec2 vTextureCoord;
+    uniforms: {
+        tDiffuse: { value: null },
+        time: { value: 0 },
+    },
 
-        uniform vec4 uInputSize;
-        uniform vec4 uOutputFrame;
-        uniform vec4 uOutputTexture;
+    vertexShader: `
+        varying vec2 vUv;
 
-        vec4 filterVertexPosition( void )
-        {
-            vec2 position = aPosition * uOutputFrame.zw + uOutputFrame.xy;
-
-            position.x = position.x * (2.0 / uOutputTexture.x) - 1.0;
-            position.y = position.y * (2.0 * uOutputTexture.z / uOutputTexture.y) - uOutputTexture.z;
-
-            return vec4(position, 0.0, 1.0);
-        }
-
-        vec2 filterTextureCoord( void )
-        {
-            return aPosition * (uOutputFrame.zw * uInputSize.zw);
-        }
-
-        void main(void)
-        {
-            gl_Position = filterVertexPosition();
-            vTextureCoord = filterTextureCoord();
+        void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }
     `,
 
-    fragment: `
-        in vec2 vTextureCoord;
-        out vec4 finalColor;
-
-        uniform sampler2D uTexture;
+    fragmentShader: `
+        uniform sampler2D tDiffuse;
         uniform float time;
+
+        varying vec2 vUv;
 
         const float fadeX = 255.0;
         const float fadeY = 255.0;
@@ -48,9 +30,9 @@ export const Shader = {
         const int blurRadius = 2;
 
         void main() {
-            vec2 uv = vTextureCoord;
+            vec2 uv = vUv;
             float dist = distance(uv, vec2(0.5));
-            vec4 src = texture(uTexture, uv);
+            vec4 src = texture2D(tDiffuse, uv);
 
             float roll = 1.0 + sin(mod(uv.y * 50.0 - time * 2.0, twoPi)) * 0.1;
             vec4 color = src * roll * src;
@@ -58,7 +40,7 @@ export const Shader = {
             vec4 glow = vec4(0.0);
             for (int y = -blurRadius; y <= blurRadius; y++) {
                 for (int x = -blurRadius; x <= blurRadius; x++) {
-                    glow += texture(uTexture, uv + vec2(float(x) * pixelW, float(y) * pixelH)) * 0.2;
+                    glow += texture2D(tDiffuse, uv + vec2(float(x) * pixelW, float(y) * pixelH)) * 0.2;
                 }
             }
 
@@ -73,7 +55,7 @@ export const Shader = {
                 min(fadeX - uv.x * fadeX, 1.0) *
                 min(fadeY - uv.y * fadeY, 1.0);
 
-            finalColor = color * edge;
+            gl_FragColor = color * edge;
         }
-    `
+    `,
 };

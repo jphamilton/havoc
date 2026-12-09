@@ -1,11 +1,12 @@
 export { Bus } from './bus';
 export { HavocScene } from './havocScene';
-export { HavocSprite } from './havocSprite';
+export { HavocObject } from './havocObject';
 export { Key } from './keys';
 export { loop } from './loop';
 export { Text } from './text';
 export { Timers } from './timers';
 export { Vector2 } from './vector2';
+export { ASTEROID_POINTS, SHIP_POINTS, STAR_TILES, drawStarTile, strokePath } from './shapes';
 
 export function wrap(worldWidth: number, worldHeight: number, ...args: Object2D[]) {
     

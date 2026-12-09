@@ -1,8 +1,6 @@
 /// <reference types="./havoc" />
-import { Assets } from 'pixi.js';
 import { loop, Bus, Key } from '@/utilities';
 import { init2d } from './2d';
-import { GAME_ASSETS } from './assets';
 import { GameScene } from './scenes/game/gameScene';
 import { AttractScene } from './scenes/attract/attractScene';
 
@@ -36,8 +34,7 @@ class Havoc implements UpdateRender {
 }
 
 async function main() {
-    await init2d();
-    await Assets.load(Object.values(GAME_ASSETS));
+    init2d();
     await document.fonts.ready;
 
     const havoc = new Havoc();

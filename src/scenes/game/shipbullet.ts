@@ -1,17 +1,15 @@
-import * as PIXI from 'pixi.js';
-import { Bus, HavocSprite } from '@/utilities';
-import { GAME_ASSETS } from '../../assets';
+import { Bus, HavocObject } from '@/utilities';
 
-export class ShipBullet extends HavocSprite {
-    
+export class ShipBullet extends HavocObject {
+
     private life: number;
 
     constructor(x: number, y: number, worldWidth: number, worldHeight: number, lifeInSeconds: number) {
-        super(x, y, worldWidth, worldHeight, PIXI.Texture.from(GAME_ASSETS.bullet));
+        super(x, y, worldWidth, worldHeight, 1);
         this.life = lifeInSeconds;
-        this.anchor.set(.5, .5);
+        this.radius = 32;
     }
-    
+
     update(dt: number) {
         this.move(dt);
 
@@ -20,5 +18,14 @@ export class ShipBullet extends HavocSprite {
         if (this.life <= 0) {
             Bus.send(Bus.Messages.ShipBulletExpired, this);
         }
+    }
+
+    draw(ctx: CanvasRenderingContext2D) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation);
+        ctx.fillStyle = `rgba(0, 255, 255, ${this.alpha})`;
+        ctx.fillRect(-32, -1, 64, 2);
+        ctx.restore();
     }
 }

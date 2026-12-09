@@ -1,46 +1,19 @@
-import * as PIXI from 'pixi.js';
-import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../2d';
-import { Shader } from '@/utilities/shaders/0x0D';
+import { clearBackground } from '../2d';
+import { setCrtTime } from '../presenter';
 
-function fill(graphics: PIXI.Graphics) {
-    graphics.clear();
-    graphics.rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).fill({ color: 0x001111, alpha: 0.4 });
-}
-
-export class HavocScene extends PIXI.Container {
+export class HavocScene {
 
     private time: number = 0;
-    private filter: PIXI.Filter;
-    public graphics: PIXI.Graphics;
-
-    constructor() {
-        super();
-    
-        this.filter = new PIXI.Filter({
-            glProgram: PIXI.GlProgram.from({
-                vertex: Shader.vertex,
-                fragment: Shader.fragment,
-            }),
-            resources: {
-                timeUniforms: {
-                    time: { value: 0, type: 'f32' },
-                },
-            },
-        });
-        this.filters = [this.filter];
-    
-        let graphics = new PIXI.Graphics();
-        fill(graphics);
-        this.addChild(graphics);
-        this.graphics = graphics;
-    }
 
     clearBackground() {
-        fill(this.graphics)
+        clearBackground();
     }
 
-    update(delta: number) {
+    update(_delta: number) {
         this.time += 0.5;
-        this.filter.resources.timeUniforms.uniforms.time = this.time;
+        setCrtTime(this.time);
+    }
+
+    destroy() {
     }
 }

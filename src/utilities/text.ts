@@ -1,65 +1,35 @@
-import * as PIXI from 'pixi.js';
+import { ctx2d } from '../2d';
 
 export class Text {
 
-    private text1: PIXI.Text;
-    private text2: PIXI.Text;
-    private style: Partial<PIXI.TextStyle>;
-    
-    constructor(scene: PIXI.Container, private text: string, private fontSize: number) {
+    x: number = 0;
+    y: number = 0;
+    visible: boolean = true;
 
-        this.style = {
-            fontWeight: 'bold',
-            fontFamily : 'hyperspace', 
-            fill : 0x00FFFF, 
-            align : 'left',
-            fontSize,
-        };
-
-        this.text1 = new PIXI.Text({ text, style: this.style });
-        this.text1.alpha = .1;
-
-        scene.addChild(this.text1);
-        
-        this.text2 = new PIXI.Text({ text, style: this.style });
-        this.text2.alpha = .1;
-
-        scene.addChild(this.text2);
-    }
-
-    get x(): number {
-        return this.text1.x;
-    }
-
-    set x(value: number) {
-        this.text1.x = value;
-        this.text2.x = value + 2;
-    }
-
-    get y(): number {
-        return this.text1.y;
-    }
-
-    set y(value: number) {
-        this.text1.y = value;
-        this.text2.y = value + 2;
-    }
-
-    get visible(): boolean {
-        return this.text1.visible;
-    }
-
-    set visible(value: boolean) {
-        this.text1.visible = value;
-        this.text2.visible = value;
+    constructor(private text: string, private fontSize: number) {
     }
 
     get width(): number {
-        return this.text1.width;
+        ctx2d.font = this.font;
+        return ctx2d.measureText(this.text).width;
+    }
+
+    draw(ctx: CanvasRenderingContext2D) {
+        if (!this.visible) {
+            return;
+        }
+
+        ctx.font = this.font;
+        ctx.fillStyle = 'rgba(0, 255, 255, 0.1)';
+        ctx.textBaseline = 'top';
+        ctx.fillText(this.text, this.x, this.y);
+        ctx.fillText(this.text, this.x + 2, this.y + 2);
     }
 
     destroy() {
-        this.text1.destroy();
-        this.text2.destroy();
+    }
+
+    private get font() {
+        return `bold ${this.fontSize}px hyperspace`;
     }
 }
