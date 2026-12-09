@@ -144,9 +144,12 @@ export class Camera2D  {
         regions.forEach(region => {
 
             objects.forEach(obj => {
+                const sprite = obj as Object2D & { width?: number; height?: number };
+                const hw = (sprite.width ?? 0) / 2;
+                const hh = (sprite.height ?? 0) / 2;
 
-                // check if object exists in a region
-                if (obj.world.x >= region.left && obj.world.x <= region.right && obj.world.y >= region.top && obj.world.y <= region.bottom) {
+                if (obj.world.x + hw >= region.left && obj.world.x - hw <= region.right &&
+                    obj.world.y + hh >= region.top && obj.world.y - hh <= region.bottom) {
                     
                     // translate object to screen coordinates using camera top, left
                     obj.x = obj.world.x - this.left;

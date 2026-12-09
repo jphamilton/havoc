@@ -18,7 +18,7 @@ export class ShipBullet extends HavocSprite {
 
         this.life -= dt;
 
-        if (this.life <= 0 || !this.visible) {
+        if (this.life <= 0) {
             Bus.send(Bus.Messages.ShipBulletExpired, this);
         }
     }

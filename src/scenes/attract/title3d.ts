@@ -21,6 +21,8 @@ let dir: number = 1;
 
 export class Title3d implements UpdateOnly {
 
+    private destroyed = false;
+
     constructor(scene: PIXI.Container) {
         this.init();
 
@@ -32,7 +34,10 @@ export class Title3d implements UpdateOnly {
     private init(): void {
         const loader = new GLTFLoader();
         loader.load('./assets/havoc.glb', (gltf) => {
-            
+            if (this.destroyed) {
+                return;
+            }
+
             const mesh = gltf.scene;
 
             material = new THREE.MeshStandardMaterial( {
@@ -70,6 +75,10 @@ export class Title3d implements UpdateOnly {
     }
 
     update(dt: number) {
+        if (!titlePivot) {
+            return;
+        }
+
         let inc: number = 0.03 * dir;
 
         if (axis === 0) {
@@ -100,13 +109,15 @@ export class Title3d implements UpdateOnly {
     }
 
     destroy() {
+        this.destroyed = true;
+
         while(scene3d.children.length > 0){
             scene3d.remove(scene3d.children[0]); 
         }
 
-        material.dispose();
-        edgeGeometry.dispose();
-        lineMaterial.dispose();
-        light.dispose();
+        material?.dispose();
+        edgeGeometry?.dispose();
+        lineMaterial?.dispose();
+        light?.dispose();
     }
 }
