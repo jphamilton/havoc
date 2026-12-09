@@ -1,58 +1,47 @@
-var path = require('path');
-var webpack = require('webpack');
-var isProd = (process.env.NODE_ENV === 'production');
-const CopyPlugin = require("copy-webpack-plugin");
-const TsconfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
+const path = require('path');
+const CopyPlugin = require('copy-webpack-plugin');
 
-function getPlugins() {
-    var plugins = [
-        new webpack.optimize.ModuleConcatenationPlugin(),
-        new CopyPlugin({
-            patterns: [
-              { from: "./public" },
-            ],
-          }),
-    ];
+module.exports = (env, argv) => {
+  const isProd = argv.mode === 'production';
 
-    return plugins;
-}
-
-const config = {  
-  entry: './src/havoc.ts',
-  devtool: 'inline-source-map',
-  optimization: {
-    minimize: isProd
-  },
-  output: {
-    path: path.resolve(__dirname, 'build'),
-    filename: 'havoc.js',
-    publicPath: "/build/"
-  },
-  resolve: {
-    extensions: ['.webpack.js', '.web.js', '.ts', '.js']
-  },
-  plugins: getPlugins(),
-  module: {
-    rules: [
-      { test: /\.ts$/, loader: 'ts-loader' },
-      { test: /\.wav/, loader: 'file-loader' }
-    ]
-  },
-  resolve: {
-    extensions: ['.ts', '.js'],
+  return {
+    entry: './src/havoc.ts',
+    mode: argv.mode,
+    devtool: isProd ? 'source-map' : 'eval-source-map',
+    output: {
+      path: path.resolve(__dirname, 'build'),
+      filename: 'havoc.js',
+      publicPath: 'auto',
+    },
+    resolve: {
+      extensions: ['.ts', '.js'],
+      alias: {
+        '@': path.resolve(__dirname, 'src'),
+      },
+    },
+    module: {
+      rules: [
+        {
+          test: /\.ts$/,
+          loader: 'ts-loader',
+          exclude: /node_modules/,
+        },
+      ],
+    },
     plugins: [
-      new TsconfigPathsPlugin({
-        configFile: 'tsconfig.json',
-        extensions: ['.ts', '.js']
-      })
-    ]
-  }
+      new CopyPlugin({
+        patterns: [{ from: 'public' }],
+      }),
+    ],
+    devServer: {
+      static: [
+        { directory: path.resolve(__dirname, 'public') },
+        { directory: path.resolve(__dirname, 'build') },
+      ],
+      open: true,
+      port: 8080,
+      hot: false,
+      liveReload: true,
+    },
+  };
 };
-
-if (isProd) {
-    console.log('production build');
-} else {
-  console.log('development build');
-}
-
-module.exports = config;
