@@ -6,7 +6,7 @@ Old school space battle (work in progress)
 [DEMO](https://jphamilton.github.io/havoc/build)
 
 ## About
-Just wanted to play around with Pixi.js, Three.js, shaders, parallax scrolling and 2D camera's.
+Just wanted to play around with Three.js, shaders, parallax scrolling and 2D camera's.
 The feeling I'm going for is an old, forgotten demo cabinet gathering dust in basement of a long
 dead arcade game company.
 
