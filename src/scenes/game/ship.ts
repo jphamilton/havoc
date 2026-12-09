@@ -1,6 +1,7 @@
 import * as PIXI from 'pixi.js';
 import { Bus, HavocSprite, Key, Vector2 } from '@/utilities';
 import { ShipBullet } from './shipbullet';
+import { GAME_ASSETS } from '../../assets';
 
 const ACCELERATION: number = 0.1;
 const BULLET_SPEED: number = 750;
@@ -11,8 +12,6 @@ const MAX_ACCELERATION: number = 1500;
 const MAX_BULLETS: number = 10;
 const VELOCITY = 150;
 
-const shipTexture = PIXI.Texture.from('./assets/ship2.png');
-
 export class Ship extends HavocSprite {
 
     thrusting: boolean;
@@ -21,7 +20,7 @@ export class Ship extends HavocSprite {
     private bulletTime: number = 0;
 
     constructor(private scene: PIXI.Container, x: number, y: number, worldWidth: number, worldHeight: number) {
-        super(x, y, worldWidth, worldHeight, shipTexture);
+        super(x, y, worldWidth, worldHeight, PIXI.Texture.from(GAME_ASSETS.ship));
 
         // 270°
         this.rotation = 4.71239;

@@ -1,7 +1,6 @@
 import * as PIXI from 'pixi.js';
 import { random, randomf, HavocSprite, Vector2} from '@/utilities';
-
-const asteroid1 = PIXI.Texture.from('./assets/asteroid-1.png');
+import { GAME_ASSETS } from '../../assets';
 
 class Asteroid extends HavocSprite {
 
@@ -32,7 +31,7 @@ export class Asteroids {
 
             const x = random(0, worldWidth);
             const y = random(0, worldHeight);
-            const asteroid = new Asteroid(x, y, worldWidth, worldHeight, asteroid1);
+            const asteroid = new Asteroid(x, y, worldWidth, worldHeight, PIXI.Texture.from(GAME_ASSETS.asteroid));
             this.all.push(asteroid);
             scene.addChild(asteroid);
         }

@@ -1,6 +1,6 @@
 import * as PIXI from 'pixi.js';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { scene3d, canvas3d } from './3d';
 
 const MAX_ROTATION = Math.PI * 2;
@@ -105,7 +105,7 @@ export class Title3d implements UpdateOnly {
     }
 
     render(dt: number) {
-        titleSprite3d.texture.update(); //tell pixi that threejs changed
+        titleSprite3d.texture.source.update();
     }
 
     destroy() {

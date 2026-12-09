@@ -3,9 +3,7 @@ import { Shader } from '@/utilities/shaders/0x0D';
 
 function fill(graphics: PIXI.Graphics) {
     graphics.clear();
-    graphics.beginFill(0x001111, 0.4);
-    graphics.drawRect(0, 0, window.innerWidth, window.innerHeight);
-    graphics.endFill();
+    graphics.rect(0, 0, window.innerWidth, window.innerHeight).fill({ color: 0x001111, alpha: 0.4 });
 }
 
 export class HavocScene extends PIXI.Container {
@@ -17,17 +15,23 @@ export class HavocScene extends PIXI.Container {
     constructor() {
         super();
     
-        // add our shader
-        this.filter = new PIXI.Filter(Shader.vertex, Shader.fragment, Shader.uniforms);
+        this.filter = new PIXI.Filter({
+            glProgram: PIXI.GlProgram.from({
+                vertex: Shader.vertex,
+                fragment: Shader.fragment,
+            }),
+            resources: {
+                timeUniforms: {
+                    time: { value: 0, type: 'f32' },
+                },
+            },
+        });
         this.filters = [this.filter];
     
-        // background
         let graphics = new PIXI.Graphics();
         fill(graphics);
         this.addChild(graphics);
         this.graphics = graphics;
-
-        let x: PIXI.DisplayObjectEvents;
     }
 
     clearBackground() {
@@ -42,6 +46,6 @@ export class HavocScene extends PIXI.Container {
             this.time = 0;
         }
 
-        this.filter.uniforms.time = this.time * 0.5;
+        this.filter.resources.timeUniforms.uniforms.time = this.time * 0.5;
     }
 }

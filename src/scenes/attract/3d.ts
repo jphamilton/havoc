@@ -11,7 +11,7 @@ function init() {
     camera3d.position.set(0, 3.5, 5);
     camera3d.lookAt(scene3d.position);
 
-    canvas3d = new THREE.WebGLRenderer({ antialias: true });
+    canvas3d = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     canvas3d.setSize(window.innerWidth, window.innerHeight);
     canvas3d.setClearColor( 0x000000, 0);
 }

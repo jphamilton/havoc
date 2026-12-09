@@ -1,2 +1,16 @@
-@font-face{font-family:hyperspace,sans-serif;src:url(assets/Hyperspace.otf) format("opentype")}body{background-color:#000;width:100vw;height:100vh;margin:0;font-family:hyperspace}canvas{vertical-align:middle}
-/*# sourceMappingURL=styles.css.map*/
+@font-face {
+  font-family: "hyperspace", sans-serif;
+  src: url('assets/Hyperspace.otf') format('opentype');
+}
+
+body {
+    font-family: hyperspace;
+    width: 100vw;
+    height: 100vh;
+    margin: 0;
+    background-color: #000000;
+}
+
+canvas {
+    vertical-align: middle;
+}

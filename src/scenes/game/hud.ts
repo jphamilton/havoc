@@ -21,15 +21,13 @@ export class HUD {
     }
 
     update() {
-        this.graphics.lineStyle(1, 0x00FFFF, .1);
-        this.graphics.drawRect(this.x, this.y, 150, 150);
+        this.graphics.rect(this.x, this.y, 150, 150).stroke({ width: 1, color: 0x00FFFF, alpha: .1 });
     }
 
     track(obj: Object2D, color: number, alpha: number = 1) {
         const mx = obj.world.x * this.mapScaleX;
         const my = obj.world.y * this.mapScaleY;
 
-        this.graphics.lineStyle(1, color, alpha);
-        this.graphics.drawRect(this.x + mx, this.y + my, 2, 2);    
+        this.graphics.rect(this.x + mx, this.y + my, 2, 2).stroke({ width: 1, color, alpha });
     }
 }

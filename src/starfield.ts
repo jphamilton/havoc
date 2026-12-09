@@ -1,7 +1,7 @@
 import * as PIXI from 'pixi.js';
 import { random, random_array, wrap, HavocSprite } from '@/utilities';
+import { GAME_ASSETS } from './assets';
 
-let starTexture: PIXI.BaseTexture;
 let starTypes: PIXI.Texture[];
 let farLayer: Object2D[];
 let midLayer: Object2D[];
@@ -51,14 +51,11 @@ export class StarField {
         width = worldWidth;
         height = worldHeight;
 
-        starTexture = PIXI.BaseTexture.from('./assets/stars-16x4.png');
+        const sheet = PIXI.Texture.from(GAME_ASSETS.stars);
 
-        starTypes = [
-            new PIXI.Texture(starTexture, new PIXI.Rectangle(0, 0, 4, 4)),
-            new PIXI.Texture(starTexture, new PIXI.Rectangle(4, 0, 4, 4)),
-            new PIXI.Texture(starTexture, new PIXI.Rectangle(8, 0, 4, 4)),
-            new PIXI.Texture(starTexture, new PIXI.Rectangle(12, 0, 4, 4))
-        ];
+        starTypes = [0, 4, 8, 12].map(x =>
+            new PIXI.Texture({ source: sheet.source, frame: new PIXI.Rectangle(x, 0, 4, 4) })
+        );
 
         this.init();
     }

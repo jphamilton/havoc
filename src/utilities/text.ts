@@ -16,15 +16,13 @@ export class Text {
             fontSize,
         };
 
-        this.text1 = new PIXI.Text(text, this.style);
+        this.text1 = new PIXI.Text({ text, style: this.style });
         this.text1.alpha = .1;
-        this.text1.style = this.style;
 
         scene.addChild(this.text1);
         
-        this.text2 = new PIXI.Text(text, this.style);
+        this.text2 = new PIXI.Text({ text, style: this.style });
         this.text2.alpha = .1;
-        this.text1.style = this.style;
 
         scene.addChild(this.text2);
     }
