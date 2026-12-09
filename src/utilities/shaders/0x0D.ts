@@ -40,31 +40,40 @@ export const Shader = {
         uniform sampler2D uTexture;
         uniform float time;
 
-        float fadeX = 255.; //16. * .2;
-        float fadeY = 255.; //16. * .2;
-        const float pW = .0015625;
-        const float pH = .0027;
-        const float tPi = 6.28318530718;
-        const int blurSize = 2;
+        const float fadeX = 255.0;
+        const float fadeY = 255.0;
+        const float pixelW = 0.0015625;
+        const float pixelH = 0.0027;
+        const float twoPi = 6.28318530718;
+        const int blurRadius = 2;
 
         void main() {
+            vec2 uv = vTextureCoord;
+            float dist = distance(uv, vec2(0.5));
+            vec4 src = texture(uTexture, uv);
 
-            vec2 coords = vTextureCoord;
-            float dist = distance(coords, vec2(.5, .5));
-            vec4 color = texture(uTexture, vec2(coords.x, coords.y));
+            float roll = 1.0 + sin(mod(uv.y * 50.0 - time * 2.0, twoPi)) * 0.1;
+            vec4 color = src * roll * src;
 
-            vec4 col2;
-            col2 = color * (1. + sin(mod(coords.y * 50. - time * 2., tPi)) * .1) * color;
-
-            vec4 boxBlur = vec4(0., 0., 0., 0.);
-            for (int _y = -blurSize; _y <= blurSize; _y++) {
-                for (int _x = -blurSize; _x <= blurSize; _x++){
-                    boxBlur += texture(uTexture, vec2(coords.x + float(_x) * pW, coords.y + float(_y) * pH)) * .2;
+            vec4 glow = vec4(0.0);
+            for (int y = -blurRadius; y <= blurRadius; y++) {
+                for (int x = -blurRadius; x <= blurRadius; x++) {
+                    glow += texture(uTexture, uv + vec2(float(x) * pixelW, float(y) * pixelH)) * 0.2;
                 }
             }
 
-            col2 = ((col2 * 25. + boxBlur * (.8 - .05 * sin(time))) * (1. - min(.4, (((sin(coords.y * 1800.) / 1.4) + 1.) / 5.)) - min(1., dist / 1.6)));
-            finalColor = col2 * ((min(coords.y * fadeY, 1.)) * min(coords.x * fadeX, 1.) * (min((1. * fadeX) - coords.x * fadeX , 1.)) * (min((1. * fadeY) - coords.y * fadeY , 1.)));
+            float scanline = min(0.4, ((sin(uv.y * 1800.0) / 1.4) + 1.0) / 5.0);
+            float vignette = min(1.0, dist / 1.6);
+            float glowPulse = 0.8 - 0.05 * sin(time);
+            color = (color * 25.0 + glow * glowPulse) * (1.0 - scanline - vignette);
+
+            float edge =
+                min(uv.y * fadeY, 1.0) *
+                min(uv.x * fadeX, 1.0) *
+                min(fadeX - uv.x * fadeX, 1.0) *
+                min(fadeY - uv.y * fadeY, 1.0);
+
+            finalColor = color * edge;
         }
     `
 };

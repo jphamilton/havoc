@@ -39,13 +39,7 @@ export class HavocScene extends PIXI.Container {
     }
 
     update(delta: number) {
-        
-        this.time++;
-        
-        if (this.time > 100) {
-            this.time = 0;
-        }
-
-        this.filter.resources.timeUniforms.uniforms.time = this.time * 0.5;
+        this.time += 0.5;
+        this.filter.resources.timeUniforms.uniforms.time = this.time;
     }
 }
