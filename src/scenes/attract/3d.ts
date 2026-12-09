@@ -16,6 +16,13 @@ function init() {
     canvas3d.setClearColor( 0x000000, 0);
 }
 
+function resize3d(width: number, height: number) {
+    camera3d.aspect = width / Math.max(height, 1);
+    camera3d.updateProjectionMatrix();
+    camera3d.lookAt(scene3d.position);
+    canvas3d.setSize(width, height, false);
+}
+
 init();
 
-export { scene3d, camera3d, canvas3d }
+export { scene3d, camera3d, canvas3d, resize3d }

@@ -1,31 +1,54 @@
+import type { ShipBullet } from '@/scenes/game/shipbullet';
+
+const Messages = {
+    AttractModeEnd: 'ATTRACT_MODE_END',
+    Resize: 'WINDOW_RESIZE',
+    ShipBulletExpired: 'SHIP_BULLET_EXPIRED',
+    ShipBulletFired: 'SHIP_FIRED',
+} as const;
+
+type Messages = typeof Messages;
+type MessageName = Messages[keyof Messages];
+
+type EventMap = {
+    [Messages.AttractModeEnd]: [];
+    [Messages.Resize]: [width: number, height: number];
+    [Messages.ShipBulletExpired]: [bullet: ShipBullet];
+    [Messages.ShipBulletFired]: [bullet: ShipBullet];
+};
+
+type Handler<K extends MessageName> = (...args: EventMap[K]) => void;
+
 class EventBus {
+    readonly Messages = Messages;
 
-    private messages = {
-        Resize: 'WINDOW_RESIZE',    
-        ShipBulletExpired: 'SHIP_BULLET_EXPIRED',
-        ShipBulletFired: 'SHIP_FIRED',
-    };
+    private handlers = new Map<MessageName, Function[]>();
 
-    protected handlers: { [event: string]: ((...args: any[])=> void)[]} = {};
-
-    subscribe(event: string, handler: (...args: any[]) => void) {
-        if (!this.handlers[event]) {
-            this.handlers[event] = [];
+    subscribe<K extends MessageName>(event: K, handler: Handler<K>) {
+        const list = this.handlers.get(event);
+        if (list) {
+            list.push(handler);
+            return;
         }
-        this.handlers[event].push(handler); 
+        this.handlers.set(event, [handler]);
     }
 
-    unsubscribe(event: string, handler: (...args: any[]) => void) {
-        this.handlers[event] = this.handlers[event].filter(x => x !== handler); 
+    unsubscribe<K extends MessageName>(event: K, handler: Handler<K>) {
+        const list = this.handlers.get(event);
+        if (!list) {
+            return;
+        }
+        this.handlers.set(event, list.filter(x => x !== handler));
     }
 
-    send(event: string, ...args: any[] ) {
-        const handlers = this.handlers[event] || [];
-        handlers.forEach(x => x(...args));
-    }
-    
-    get Messages() {
-        return this.messages;    
+    send<K extends MessageName>(event: K, ...args: EventMap[K]) {
+        const list = this.handlers.get(event);
+        if (!list) {
+            return;
+        }
+        for (const handler of list.slice()) {
+            (handler as Handler<K>)(...args);
+        }
     }
 }
 

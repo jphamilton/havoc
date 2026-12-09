@@ -14,12 +14,14 @@ class Havoc implements UpdateRender {
         this.init();
     }
 
+    private onAttractModeEnd = () => {
+        this.state.destroy?.();
+        this.state = new GameScene();
+    };
+
     init() {
         this.state = new AttractScene();
-
-        Bus.subscribe('ATTRACT_MODE_END', ()=> {
-            this.state = new GameScene();
-        });
+        Bus.subscribe(Bus.Messages.AttractModeEnd, this.onAttractModeEnd);
     }
 
     update(dt: number) {

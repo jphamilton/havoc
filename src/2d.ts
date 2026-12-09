@@ -1,13 +1,11 @@
 import 'pixi.js/unsafe-eval';
 import * as PIXI from 'pixi.js';
+import { Bus } from './utilities/bus';
 
 let canvas2d: PIXI.WebGLRenderer;
 
 let SCREEN_HEIGHT = window.innerHeight;
 let SCREEN_WIDTH = window.innerWidth;
-const ratio = SCREEN_WIDTH / SCREEN_HEIGHT;
-
-console.log(ratio);
 
 async function init2d() {
     canvas2d = new PIXI.WebGLRenderer();
@@ -15,32 +13,28 @@ async function init2d() {
     await canvas2d.init({
         antialias: true,
         autoDensity: true,
-        width: window.innerWidth,
-        height: window.innerHeight,
+        width: SCREEN_WIDTH,
+        height: SCREEN_HEIGHT,
     });
 
     document.body.appendChild(canvas2d.canvas as HTMLCanvasElement);
-
-    onResize();
 
     window.addEventListener('resize', onResize);
 }
 
 function onResize() {
-    let w: number;
-    let h: number;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
 
-    if (window.innerWidth / window.innerHeight >= ratio) {
-        w = window.innerHeight * ratio;
-        h = window.innerHeight;
-    } else {
-        w = window.innerWidth;
-        h = window.innerWidth / ratio;
+    if (width === SCREEN_WIDTH && height === SCREEN_HEIGHT) {
+        return;
     }
 
-    const canvas = canvas2d.canvas as HTMLCanvasElement;
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
+    SCREEN_WIDTH = width;
+    SCREEN_HEIGHT = height;
+
+    canvas2d.resize(width, height);
+    Bus.send(Bus.Messages.Resize, width, height);
 }
 
 export { canvas2d, SCREEN_WIDTH, SCREEN_HEIGHT, init2d };

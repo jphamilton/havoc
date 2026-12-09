@@ -1,5 +1,5 @@
 import { canvas2d, SCREEN_WIDTH, SCREEN_HEIGHT } from '../../2d';
-import { canvas3d, scene3d, camera3d } from './3d';
+import { canvas3d, scene3d, camera3d, resize3d } from './3d';
 import { Title3d } from './title3d';
 import { Camera2D } from '../game/camera2d';
 import { StarField } from '../../starfield';
@@ -41,8 +41,7 @@ export class AttractScene implements UpdateRender {
 
         // push start
         insertCoin = new Text(scene, 'I N S E R T  C O I N', 64);
-        insertCoin.y = (SCREEN_HEIGHT / 4) * 3.5;
-        insertCoin.x = (SCREEN_WIDTH / 2) - (insertCoin.width / 2);
+        this.layout(SCREEN_WIDTH, SCREEN_HEIGHT);
 
         // score
         score = new Text(scene, '000000', 48);
@@ -77,10 +76,27 @@ export class AttractScene implements UpdateRender {
         changeStarVector();
 
         // 2d camera
-        camera2d = new Camera2D(worldWidth / 2, worldHeight / 2, SCREEN_WIDTH, SCREEN_HEIGHT, worldWidth, worldHeight);    
+        camera2d = new Camera2D(worldWidth / 2, worldHeight / 2, SCREEN_WIDTH, SCREEN_HEIGHT, worldWidth, worldHeight);
+
+        Bus.subscribe(Bus.Messages.Resize, this.onResize);
+    }
+
+    private onResize = (width: number, height: number) => {
+        camera2d.resize(width, height);
+        this.layout(width, height);
+        scene.clearBackground();
+        resize3d(width, height);
+        title3d.resize(width, height);
+    };
+
+    private layout(width: number, height: number) {
+        insertCoin.x = Math.max(0, (width / 2) - (insertCoin.width / 2));
+        insertCoin.y = Math.min((height / 4) * 3.5, height - 70);
     }
     
     destroy() {
+        Bus.unsubscribe(Bus.Messages.Resize, this.onResize);
+
         title3d.destroy();
 
         scene.destroy();
@@ -100,9 +116,7 @@ export class AttractScene implements UpdateRender {
         starField.move(starVector.x, starVector.y);
 
         if (Key.any()) {
-            
-            this.destroy();
-            Bus.send('ATTRACT_MODE_END');
+            Bus.send(Bus.Messages.AttractModeEnd);
         }
     }
 

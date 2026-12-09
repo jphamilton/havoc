@@ -47,19 +47,33 @@ export class World implements UpdateRender, Rect {
 
         camera = new Camera2D(ship.world.x, ship.world.y, SCREEN_WIDTH, SCREEN_HEIGHT, width, height);    
         
-        // subscribe to messages
-        Bus.subscribe(Bus.Messages.ShipBulletFired, (bullet:ShipBullet) => {
-            shipBullets.push(bullet);
-            scene.addChild(bullet);
-        });
+        Bus.subscribe(Bus.Messages.ShipBulletFired, this.onShipBulletFired);
+        Bus.subscribe(Bus.Messages.ShipBulletExpired, this.onShipBulletExpired);
+        Bus.subscribe(Bus.Messages.Resize, this.onResize);
+    }
 
-        Bus.subscribe(Bus.Messages.ShipBulletExpired, (bullet: ShipBullet) => {
-            shipBullets = shipBullets.filter(x => x !== bullet);
-            scene.removeChild(bullet);
-            bullet.destroy();
-        });
+    private onShipBulletFired = (bullet: ShipBullet) => {
+        shipBullets.push(bullet);
+        scene.addChild(bullet);
+    };
 
+    private onShipBulletExpired = (bullet: ShipBullet) => {
+        shipBullets = shipBullets.filter(x => x !== bullet);
+        scene.removeChild(bullet);
+        bullet.destroy();
+    };
 
+    private onResize = (width: number, height: number) => {
+        camera.resize(width, height);
+        hud.resize();
+    };
+
+    destroy() {
+        Bus.unsubscribe(Bus.Messages.ShipBulletFired, this.onShipBulletFired);
+        Bus.unsubscribe(Bus.Messages.ShipBulletExpired, this.onShipBulletExpired);
+        Bus.unsubscribe(Bus.Messages.Resize, this.onResize);
+        scene.destroy();
+        shipBullets = [];
     }
 
     get top() {

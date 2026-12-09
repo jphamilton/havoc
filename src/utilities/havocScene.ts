@@ -1,9 +1,10 @@
 import * as PIXI from 'pixi.js';
+import { SCREEN_WIDTH, SCREEN_HEIGHT } from '../2d';
 import { Shader } from '@/utilities/shaders/0x0D';
 
 function fill(graphics: PIXI.Graphics) {
     graphics.clear();
-    graphics.rect(0, 0, window.innerWidth, window.innerHeight).fill({ color: 0x001111, alpha: 0.4 });
+    graphics.rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT).fill({ color: 0x001111, alpha: 0.4 });
 }
 
 export class HavocScene extends PIXI.Container {

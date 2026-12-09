@@ -20,6 +20,11 @@ export class HUD {
         this.mapScaleY = MapHeight / worldHeight;
     }
 
+    resize() {
+        this.x = SCREEN_WIDTH - MapWidth - Margin;
+        this.y = SCREEN_HEIGHT - MapHeight - Margin;
+    }
+
     update() {
         this.graphics.rect(this.x, this.y, 150, 150).stroke({ width: 1, color: 0x00FFFF, alpha: .1 });
     }

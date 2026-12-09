@@ -27,4 +27,8 @@ export class GameScene implements UpdateRender {
         this.world.render(dt);
     }
 
+    destroy() {
+        this.world.destroy();
+    }
+
 }

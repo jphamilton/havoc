@@ -4,6 +4,7 @@ interface UpdateOnly {
 
 interface UpdateRender extends UpdateOnly {
     render: (delta?: number) => void;
+    destroy?: () => void;
 }
 
 interface Point {

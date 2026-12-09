@@ -33,7 +33,13 @@ export class Camera2D  {
         
         this.x = x;
         this.y = y;
+    }
 
+    resize(cameraWidth: number, cameraHeight: number) {
+        this.cameraWidth = cameraWidth;
+        this.cameraHeight = cameraHeight;
+        this.offsetX = cameraWidth / 2;
+        this.offsetY = cameraHeight / 2;
     }
 
     // left, top, right, bottom - 
