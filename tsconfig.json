@@ -7,8 +7,6 @@
       "removeComments": true,
       "sourceMap": true,
       "lib": [ "DOM", "DOM.Iterable", "ESNext" ],
-      "typeRoots" : ["node_modules/pixi.js"],
-      "types" : ["pixi.js"],
       "paths": {
         "@/*": ["./src/*"],
       },
