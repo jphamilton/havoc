@@ -6,10 +6,12 @@
       "allowSyntheticDefaultImports": true,
       "removeComments": true,
       "sourceMap": true,
-      "lib": [ "DOM", "DOM.Iterable", "ESNext" ],
+      "strict": false,
+      "lib": [ "ESNext" ],
+      "types": [ "web" ],
       "paths": {
-        "@/*": ["./src/*"],
-      },
-      "baseUrl": "."
-  }
+        "@/*": ["./src/*"]
+      }
+  },
+  "include": ["./src"]
 }
